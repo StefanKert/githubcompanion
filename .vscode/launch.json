@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:githubcompanion}",
+            "name": "Debug GitHubCompanion",
+            "target": "GitHubCompanion",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug GitHubCompanion"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:githubcompanion}",
+            "name": "Release GitHubCompanion",
+            "target": "GitHubCompanion",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release GitHubCompanion"
+        }
+    ]
+}
