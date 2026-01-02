@@ -28,6 +28,10 @@ final class AppState {
     var actionsRunsByRepo: [String: [GitHubActionsRun]] = [:]
     var actionsIsLoading = false
     var actionsLastError: String?
+    var assignedIssuesCount: Int?
+    var totalIssuesCount: Int?
+    var issuesIsLoading = false
+    var issuesLastError: String?
     var copilotAccessState: CopilotAccessState = .loading
     var toastMessage: String?
     var copilotTimeRange: CopilotTimeRange {
@@ -96,6 +100,7 @@ final class AppState {
     let copilotClient = CopilotUsageClient()
     let copilotSeatClient = CopilotSeatClient()
     let actionsClient = GitHubActionsClient()
+    let issuesClient = GitHubIssuesClient()
     let scopeClient = GitHubScopeClient()
     var scopeLastFetched: Date?
     var refreshTask: Task<Void, Never>?

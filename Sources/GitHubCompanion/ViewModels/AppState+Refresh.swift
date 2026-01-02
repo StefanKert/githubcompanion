@@ -17,6 +17,7 @@ extension AppState {
             attentionItems = mapped
             updateFocusedRepoIfNeeded()
             applyFocusRepoToReportingScopeIfNeeded()
+            await refreshIssueMetrics()
             await refreshCopilotUsage()
             await finalizeRefresh(with: mapped)
         } catch {
@@ -85,6 +86,37 @@ extension AppState {
         }
         Task { @MainActor in
             await hydrateAttentionCreators(for: items)
+        }
+    }
+
+    private func refreshIssueMetrics() async {
+        issuesIsLoading = true
+        issuesLastError = nil
+        let org = reportScope.organization
+            ?? focusedRepo.components(separatedBy: "/").first
+            ?? reportOrganizations.first?.login
+        guard let org, !org.isEmpty else {
+            assignedIssuesCount = nil
+            totalIssuesCount = nil
+            issuesLastError = "Select an org to load issues."
+            issuesIsLoading = false
+            return
+        }
+
+        do {
+            assignedIssuesCount = try await issuesClient.fetchAssignedIssueCount(org: org)
+            totalIssuesCount = try await issuesClient.fetchOpenIssueCount(org: org)
+            issuesIsLoading = false
+        } catch let error as GitHubIssuesError {
+            assignedIssuesCount = nil
+            totalIssuesCount = nil
+            issuesLastError = error.localizedDescription
+            issuesIsLoading = false
+        } catch {
+            assignedIssuesCount = nil
+            totalIssuesCount = nil
+            issuesLastError = "Issues data unavailable."
+            issuesIsLoading = false
         }
     }
 }
