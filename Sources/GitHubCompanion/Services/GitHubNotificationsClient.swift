@@ -34,15 +34,15 @@ struct GitHubNotificationRepository: Decodable, Hashable {
 
 enum GitHubClientError: Error, LocalizedError {
     case cliUnavailable
-    case invalidResponse
+    case invalidResponse(details: String)
     case notAuthenticated
 
     var errorDescription: String? {
         switch self {
         case .cliUnavailable:
             "GitHub CLI (gh) is not available. Install it or set GH_PATH."
-        case .invalidResponse:
-            "Unable to decode GitHub notifications."
+        case let .invalidResponse(details):
+            "Unable to decode GitHub notifications. \(details)"
         case .notAuthenticated:
             "GitHub CLI is not authenticated. Run: gh auth login"
         }
@@ -61,18 +61,20 @@ struct GitHubNotificationsClient {
             if needsAuth {
                 throw GitHubClientError.notAuthenticated
             }
-            throw GitHubClientError.invalidResponse
+            let trimmedOutput = output.output.trimmingCharacters(in: .whitespacesAndNewlines)
+            let details = "GitHub CLI failed (status \(output.status)). \(trimmedOutput)"
+            throw GitHubClientError.invalidResponse(details: details)
         }
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let data = output.output.data(using: .utf8) else {
-            throw GitHubClientError.invalidResponse
+            throw GitHubClientError.invalidResponse(details: "GitHub CLI output was not valid UTF-8.")
         }
         do {
             return try decoder.decode([GitHubNotification].self, from: data)
         } catch {
-            throw GitHubClientError.invalidResponse
+            throw GitHubClientError.invalidResponse(details: "Decode error: \(error.localizedDescription)")
         }
     }
 }
@@ -96,7 +98,7 @@ struct GitHubCLI {
         let data = stdout.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard let output = String(data: data, encoding: .utf8) else {
-            throw GitHubClientError.invalidResponse
+            throw GitHubClientError.invalidResponse(details: "GitHub CLI output was not valid UTF-8.")
         }
         return (process.terminationStatus, output)
     }

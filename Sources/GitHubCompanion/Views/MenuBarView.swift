@@ -11,6 +11,7 @@ struct MenuBarView: View {
                 header
                 metricsRow
                 statusLine
+                errorDetailSection
                 attentionSection
                 footerSection
             }
@@ -102,6 +103,12 @@ private extension MenuBarView {
                     .font(AppTheme.bodyFont)
                     .foregroundStyle(AppTheme.textSecondary)
                     .lineLimit(1)
+            } else if let issuesLastError = appState.issuesLastError {
+                StatusDot(color: AttentionKind.failingChecks.accentColor)
+                Text(issuesLastError)
+                    .font(AppTheme.bodyFont)
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .lineLimit(1)
             } else {
                 StatusDot(color: AppTheme.accent)
                 Text("Notifications up to date")
@@ -116,6 +123,38 @@ private extension MenuBarView {
             }
         }
         .padding(.horizontal, 2)
+    }
+
+    var errorDetailSection: some View {
+        let errors: [(label: String, message: String)] = [
+            appState.lastError.map { (label: "Notifications:", message: $0) },
+            appState.issuesLastError.map { (label: "Issues:", message: $0) }
+        ].compactMap(\.self)
+
+        if errors.isEmpty {
+            return AnyView(EmptyView())
+        }
+
+        return AnyView(
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(errors, id: \.label) { error in
+                    Text("\(error.label) \(error.message)")
+                        .font(AppTheme.bodyFont)
+                        .foregroundStyle(AppTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(red: 0.35, green: 0.08, blue: 0.08))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(Color.red.opacity(0.6), lineWidth: 1)
+                    )
+            )
+        )
     }
 
     var attentionSection: some View {

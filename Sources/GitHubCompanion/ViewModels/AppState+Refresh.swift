@@ -23,6 +23,7 @@ extension AppState {
         } catch {
             isLoading = false
             lastError = error.localizedDescription
+            logError("Notifications refresh failed: \(error.localizedDescription)")
         }
     }
 
@@ -93,8 +94,6 @@ extension AppState {
         issuesIsLoading = true
         issuesLastError = nil
         let org = reportScope.organization
-            ?? focusedRepo.components(separatedBy: "/").first
-            ?? reportOrganizations.first?.login
         guard let org, !org.isEmpty else {
             assignedIssuesCount = nil
             totalIssuesCount = nil
@@ -112,11 +111,13 @@ extension AppState {
             totalIssuesCount = nil
             issuesLastError = error.localizedDescription
             issuesIsLoading = false
+            logError("Issues refresh failed: \(error.localizedDescription)")
         } catch {
             assignedIssuesCount = nil
             totalIssuesCount = nil
             issuesLastError = "Issues data unavailable."
             issuesIsLoading = false
+            logError("Issues refresh failed: \(error.localizedDescription)")
         }
     }
 }

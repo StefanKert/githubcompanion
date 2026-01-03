@@ -11,6 +11,7 @@ struct GitHubCompanionApp: App {
         MenuBarExtra("GitHub Companion") {
             MenuBarView(appState: appState)
         }
+        .menuBarExtraStyle(.window)
         .commands {
             GitHubCommands()
         }

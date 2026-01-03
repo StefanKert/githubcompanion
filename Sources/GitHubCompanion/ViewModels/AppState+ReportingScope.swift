@@ -71,6 +71,15 @@ extension AppState {
         if debugMessages.count > 200 {
             debugMessages = Array(debugMessages.prefix(200))
         }
+        Task {
+            await FileLogger.shared.log(level: "DEBUG", message: message)
+        }
+    }
+
+    func logError(_ message: String) {
+        Task {
+            await FileLogger.shared.log(level: "ERROR", message: message)
+        }
     }
 
     func showToast(_ message: String) {
